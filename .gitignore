@@ -1,0 +1,37 @@
+# Machine-local configuration and credentials
+.env
+.env.*
+*.local
+.kube/
+.krew/
+.ssh/
+.gnupg/
+.aws/
+.docker/
+password-store/
+**/argocd*/
+**/tkg-manager/
+**/k9s/clusters/
+**/nvim/.lazy.lua
+.gitconfig
+.git-credentials
+*.key
+*.pem
+*.p12
+*.kubeconfig
+kubeconfig*
+
+# Local state and backups
+.local/
+.cache/
+.*history*
+.histfile
+.zcompdump*
+.viminfo
+.DS_Store
+*.zwc
+*.swp
+*.bak
+*.backup
+*~
+*.bundle
