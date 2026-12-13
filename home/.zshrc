@@ -2,7 +2,13 @@
 # export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
 
 # Path to your Oh My Zsh installation.
-export ZSH="$HOME/.oh-my-zsh"
+export ZSH="${ZSH:-$HOME/.oh-my-zsh}"
+
+if [[ "$OSTYPE" == darwin* ]]; then
+    path=(/opt/homebrew/bin /usr/local/bin $path)
+fi
+typeset -U path
+path=("$HOME/.local/bin" "${KREW_ROOT:-$HOME/.krew}/bin" $path)
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time Oh My Zsh is loaded, in which case,
@@ -109,9 +115,6 @@ fi
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
 # BEGIN K8S TOOLKIT
-
-# Add locally installed tools to PATH
-export PATH="$HOME/.local/bin:${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 
 # Kubernetes aliases
 alias k='kubectl'

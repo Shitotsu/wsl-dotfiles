@@ -1,51 +1,44 @@
 # Dotfiles
 
-Personal configuration for Linux, WSL, and macOS, with a separate Windows Terminal settings file.
+Konfigurasi untuk Zsh, Neovim dengan LazyVim, dan tool Kubernetes. Instalasi penuh mendukung Ubuntu/Debian (termasuk WSL), Fedora, dan macOS pada x86_64 dan ARM64.
 
-| Tool | Configuration |
+| Komponen | Yang disiapkan |
 | --- | --- |
-| Zsh | Oh My Zsh Git plugin, `ai-jp` prompt, Kubernetes aliases and completions, optional GPG and nvm integration |
-| Bash | Bash startup and login files, plus the Kubernetes context prompt |
-| Neovim | LazyVim configuration, plugin lockfile, theme, language servers, and floating terminal |
-| Kubernetes | Shared Bash/Zsh context prompt, K9s preferences, and K9s aliases |
-| Windows Terminal | Keybindings and the Ubuntu profile with Dark+ and 3270 Nerd Font |
+| Zsh | Oh My Zsh, plugin Git, tema `ai-jp`, alias Kubernetes, dan completion untuk kubectl dan Helm |
+| Neovim | LazyVim, plugin dari lockfile, tema `dark-2026`, Tree-sitter, konfigurasi LSP, dan floating terminal |
+| Kubernetes | kubectl, Helm 3, K9s, kubectx, kubens, prompt konteks aktif, dan alias K9s |
+| Bash | Konfigurasi shell dan prompt konteks Kubernetes |
+| Windows Terminal | Profil Ubuntu dengan Dark+ dan 3270 Nerd Font |
 
-## Install on another device
+## Setup perangkat baru
 
-Install Bash, Git, and Zsh. Clone from your Git remote, or copy `dotfiles.bundle` to the new device and clone it as shown here.
+Siapkan Git, Bash, dan koneksi internet untuk mengunduh paket. Di Linux, pemasangan paket sistem dapat meminta akses `sudo`. Di macOS, gunakan Xcode Command Line Tools. Skrip menyiapkan Homebrew jika diperlukan untuk memasang dependensi.
 
-```sh
-git clone ./dotfiles.bundle ~/dotfiles
-```
-
-For the custom Zsh theme and Git plugin, install Oh My Zsh before linking the dotfiles if its checkout is absent.
+Klon repositori ini dari remote Git. Ganti `URL_REPO` dengan URL repositori dotfiles Anda.
 
 ```sh
-git clone https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
-```
-
-```sh
+git clone URL_REPO ~/dotfiles
 cd ~/dotfiles
-./install.sh --dry-run
 ./install.sh --backup
 ```
 
-The installer creates symlinks to this checkout. Keep the checkout in place and edit the tracked files here. `--backup` moves existing files and directories into the printed `~/.dotfiles-backup.*` directory before replacing them. To undo a change, remove the installed symlink and move the corresponding backup back. The installer uses `XDG_CONFIG_HOME`, `K9S_CONFIG_DIR`, `ZDOTDIR`, and `ZSH_CUSTOM` when set.
+Skrip memasang tool yang diperlukan, menautkan konfigurasi ke checkout ini, dan menyiapkan plugin LazyVim secara headless. Jalankan `exec zsh` jika terminal saat ini masih memakai shell lain. Runtime tambahan untuk bahasa yang diaktifkan di LazyVim dapat dipasang sesuai bahasa yang Anda gunakan.
 
-Install Neovim and the tools you use, such as `kubectl`, Helm, K9s, `kubectx`, and `kubens`, through your package manager. Start Neovim to bootstrap LazyVim, then run `:Lazy restore` to match the plugin lockfile. The Kubernetes prompt shows the active context with `kubectl` installed and adds a connection indicator when GNU `timeout` or `gtimeout` is available.
+| Opsi | Perilaku |
+| --- | --- |
+| `--backup` | Pindahkan konfigurasi yang bentrok ke direktori `~/.dotfiles-backup.*` yang dicetak skrip |
+| `--dry-run` | Tampilkan rencana tanpa membuat symlink, mengunduh, atau memasang paket |
+| `--config-only` | Pasang symlink saja pada perangkat yang sudah memiliki tool |
 
-## Windows Terminal
+Simpan checkout di lokasi yang sama agar symlink tetap berfungsi. Untuk mengembalikan konfigurasi lama, hapus masing-masing symlink lalu kembalikan file yang sesuai dari direktori backup.
 
-In Windows Terminal, open **Settings → Open JSON file** and save a backup of the current file. Use [settings.json](windows-terminal/settings.json) as the source for the keybindings and Ubuntu profile appearance. On a different WSL distribution, copy the font, color scheme, and bell settings into its generated profile and select that profile as your default. Install 3270 Nerd Font on Windows to match the prompt glyphs.
+## Pengaturan perangkat
 
-## Device-specific settings
+- Simpan kubeconfig dari penyedia cluster di `~/.kube/config` atau tunjuk file lain dengan `KUBECONFIG`. Skrip menggunakan kubectl yang sudah ada di `PATH`. Pada instalasi baru, atur `KUBECTL_VERSION` jika cluster membutuhkan versi lain, misalnya `KUBECTL_VERSION=v1.36.8 ./install.sh --backup`. Gunakan kubectl dalam selisih satu versi minor dari server. [Kebijakan versi Kubernetes](https://kubernetes.io/releases/version-skew-policy/#kubectl)
+- Skrip mengikuti `XDG_CONFIG_HOME`, `K9S_CONFIG_DIR`, `ZDOTDIR`, `ZSH`, `ZSH_CUSTOM`, dan `NVIM_APPNAME` jika variabel tersebut ada di environment. Gunakan nilai yang sama saat menjalankan tool. [Lokasi konfigurasi K9s](https://github.com/derailed/k9s#k9s-configuration)
+- Simpan pengaturan Zsh khusus perangkat di `~/.zshrc.local` dan alias Bash di `~/.bash_aliases`. Alias `kv` memerlukan plugin `kubectl-vsphere` yang disediakan oleh lingkungan vSphere Anda.
+- Buka Windows Terminal **Settings → Open JSON file** dan cadangkan pengaturan yang ada. Gunakan [settings.json](windows-terminal/settings.json) sebagai acuan untuk keybinding dan tampilan profil. Untuk distro WSL lain, terapkan font, skema warna, dan pengaturan bell ke profil distro itu. Pasang 3270 Nerd Font di Windows untuk menampilkan ikon terminal.
 
-Keep Kubernetes credentials in your local kubeconfig and sign in to clusters through your usual tooling on each device. Put machine-specific shell settings in `~/.zshrc.local` or Bash's existing `~/.bash_aliases`. Set your Git identity locally with `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"` if it is missing. Keep SSH and GPG keys, auth files, and histories outside this repository.
+## Sinkronisasi
 
-## Sync changes
-
-With a Git host, push changes from one device and run `git pull --ff-only` on another. If a device was cloned from a bundle, set its pushable remote with `git remote set-url origin <repo-url>`. For offline transfers, refresh the bundle after committing changes.
-
-```sh
-git bundle create ../dotfiles.bundle main HEAD
-```
+Commit perubahan konfigurasi, lalu push ke remote Git Anda. Pada perangkat lain, jalankan `git pull --ff-only` dari checkout. Jalankan kembali `./install.sh --backup` jika ada konfigurasi baru atau lockfile LazyVim berubah.
