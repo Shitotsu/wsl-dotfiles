@@ -17,7 +17,7 @@ You need Git, Bash, and an internet connection to download packages. On Linux, i
 Clone this repository from your Git remote. Replace `REPO_URL` with the URL of your dotfiles repository.
 
 ```sh
-git clone REPO_URL ~/dotfiles
+git clone https://github.com/Shitotsu/wsl-dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ./install.sh --backup
 ```
