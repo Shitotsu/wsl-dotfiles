@@ -6,13 +6,13 @@ download() {
 
 verify_sha256() {
     local actual
-    [[ "$2" =~ ^[[:xdigit:]]{64}$ ]] || die "Checksum SHA-256 tidak ditemukan untuk ${1##*/}"
+    [[ "$2" =~ ^[[:xdigit:]]{64}$ ]] || die "Missing or invalid SHA-256 checksum for ${1##*/}"
     if command -v sha256sum >/dev/null 2>&1; then
         actual=$(sha256sum < "$1")
     else
         actual=$(shasum -a 256 < "$1")
     fi
-    [[ "${actual%% *}" == "$2" ]] || die "Checksum SHA-256 tidak cocok untuk ${1##*/}"
+    [[ "${actual%% *}" == "$2" ]] || die "SHA-256 checksum mismatch for ${1##*/}"
 }
 
 install_dependencies() {
@@ -38,7 +38,7 @@ install_dependencies() {
         brew install zsh ripgrep fd fzf node
     else
         if (( EUID != 0 )); then
-            command -v sudo >/dev/null 2>&1 || die "sudo diperlukan untuk memasang paket sistem."
+            command -v sudo >/dev/null 2>&1 || die "sudo is required to install system packages."
             admin=(sudo)
         fi
         if command -v apt-get >/dev/null 2>&1; then
@@ -47,7 +47,7 @@ install_dependencies() {
         elif command -v dnf >/dev/null 2>&1; then
             "${admin[@]}" dnf install -y ca-certificates git curl tar gzip zsh gcc make unzip ripgrep fd-find fzf nodejs npm
         else
-            die "Pemasangan paket Linux memerlukan APT atau DNF."
+            die "Installing Linux packages requires APT or DNF."
         fi
     fi
 }
@@ -55,11 +55,11 @@ install_dependencies() {
 place_binary() {
     local source=$1 name=$2 staged
     [[ ! -e "$bin_dir/$name" && ! -L "$bin_dir/$name" ]] ||
-        die "$bin_dir/$name sudah ada. Pindahkan file tersebut untuk memberi tempat pada versi yang kompatibel."
+        die "$bin_dir/$name already exists. Move it to make room for a compatible version."
     staged=$(mktemp "$bin_dir/.dotfiles-${name}.XXXXXXXX")
     if ! install -m 0755 "$source" "$staged" || ! mv -f -- "$staged" "$bin_dir/$name"; then
         rm -f -- "$staged"
-        die "Gagal memasang $name."
+        die "Could not install $name."
     fi
 }
 
@@ -112,13 +112,13 @@ install_tools() {
 
     install_dependencies
     mkdir -p -- "$bin_dir"
-    printf '%s\n' 'assert(vim.fn.has("nvim-0.12") == 1, "Neovim 0.12+ diperlukan")' > "$work_dir/check-nvim.lua"
+    printf '%s\n' 'assert(vim.fn.has("nvim-0.12") == 1, "Neovim 0.12 or later is required")' > "$work_dir/check-nvim.lua"
 
     if ! nvim_compatible; then
         local nvim_release=nvim-$nvim_platform-$arch
         local nvim_dir=$HOME/.local/opt/nvim-${nvim_version#v}
         [[ ! -e "$bin_dir/nvim" && ! -L "$bin_dir/nvim" ]] ||
-            die "$bin_dir/nvim tidak kompatibel. Pindahkan file tersebut sebelum menjalankan ulang setup."
+            die "$bin_dir/nvim is incompatible. Move it before rerunning the installer."
         if [[ ! -x "$nvim_dir/bin/nvim" ]]; then
             archive=$nvim_release.tar.gz
             download "https://github.com/neovim/neovim/releases/download/$nvim_version/$archive" "$work_dir/$archive"
@@ -129,7 +129,7 @@ install_tools() {
         fi
         ln -s -- "$nvim_dir/bin/nvim" "$bin_dir/nvim"
         hash -r
-        nvim_compatible || die "Neovim hasil instalasi gagal dijalankan."
+        nvim_compatible || die "The installed Neovim failed its compatibility check."
     fi
 
     if ! tree_sitter_compatible; then
@@ -182,8 +182,8 @@ install_tools() {
 install_oh_my_zsh() {
     [[ ! -r "$zsh_framework/oh-my-zsh.sh" ]] || return 0
     [[ ! -e "$zsh_framework" && ! -L "$zsh_framework" ]] ||
-        die "$zsh_framework sudah ada tetapi oh-my-zsh.sh tidak ditemukan."
-    printf 'Pasang  Oh My Zsh\n'
+        die "Could not read oh-my-zsh.sh in the existing directory at $zsh_framework."
+    printf 'Install   Oh My Zsh\n'
     mkdir -p -- "${zsh_framework%/*}"
     git clone --quiet --depth 1 https://github.com/ohmyzsh/ohmyzsh.git "$work_dir/oh-my-zsh"
     mv -- "$work_dir/oh-my-zsh" "$zsh_framework"

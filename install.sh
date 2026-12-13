@@ -3,11 +3,11 @@ set -euo pipefail
 
 usage() {
     cat <<USAGE
-Penggunaan: ${0##*/} [--backup] [--dry-run] [--config-only]
+Usage: ${0##*/} [--backup] [--dry-run] [--config-only]
 
-  --backup       Cadangkan konfigurasi lama sebelum memasang symlink.
-  --dry-run      Tampilkan rencana tanpa mengubah file atau mengunduh paket.
-  --config-only  Pasang symlink saja, tanpa menginstal tool atau plugin.
+  --backup       Back up existing configuration before creating symlinks.
+  --dry-run      Preview changes without modifying files or downloading packages.
+  --config-only  Create symlinks without installing tools or plugins.
 USAGE
 }
 
@@ -72,50 +72,50 @@ conflicts=0
 for index in "${!sources[@]}"; do
     source_path=$repo_dir/home/${sources[index]}
     target_path=${targets[index]}
-    [[ -e "$source_path" ]] || die "File sumber tidak ditemukan: $source_path"
+    [[ -e "$source_path" ]] || die "Source path not found: $source_path"
 
     if link_matches "$source_path" "$target_path"; then
-        printf 'Terpasang %s\n' "$target_path"
+        printf 'Linked    %s\n' "$target_path"
     elif [[ -e "$target_path" || -L "$target_path" ]]; then
         if "$allow_backups"; then
-            printf 'Cadangkan %s\n' "$target_path"
+            printf 'Back up   %s\n' "$target_path"
         else
-            printf 'Konflik   %s\n' "$target_path" >&2
+            printf 'Conflict  %s\n' "$target_path" >&2
             conflicts=$((conflicts + 1))
         fi
     else
-        printf 'Tautkan   %s\n' "$target_path"
+        printf 'Link      %s\n' "$target_path"
     fi
 done
 
 if ! "$config_only"; then
     case "$platform" in
         Linux|Darwin) ;;
-        *) die "Sistem operasi belum didukung: $platform. Untuk symlink saja gunakan --config-only." ;;
+        *) die "Unsupported operating system: $platform. Use --config-only to create symlinks." ;;
     esac
     case "$(uname -m)" in
         x86_64|amd64) arch=x86_64; release_arch=amd64; tree_arch=x64 ;;
         aarch64|arm64) arch=arm64; release_arch=arm64; tree_arch=arm64 ;;
-        *) die "Setup penuh mendukung x86_64 dan ARM64." ;;
+        *) die "Full installation supports x86_64 and ARM64." ;;
     esac
 
     kubectl_version=${KUBECTL_VERSION:-v1.37.2}
     [[ "$kubectl_version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
-        die "KUBECTL_VERSION harus berupa versi seperti v1.37.2."
+        die "KUBECTL_VERSION must use a version format such as v1.37.2."
 
-    printf 'Siapkan   Zsh, Oh My Zsh, Neovim, Tree-sitter, kubectl, Helm, K9s, kubectx, kubens, dan plugin LazyVim\n'
+    printf 'Set up    Zsh, Oh My Zsh, Neovim, Tree-sitter, kubectl, Helm, K9s, kubectx, kubens, and LazyVim plugins\n'
 fi
 
 if "$dry_run"; then
     exit 0
 fi
 if (( conflicts > 0 )); then
-    die "Gunakan --backup untuk mencadangkan konfigurasi yang sudah ada."
+    die "Use --backup to back up existing configuration."
 fi
 
 lock_dir=$HOME/.dotfiles-install.lock
 mkdir -- "$lock_dir" 2>/dev/null ||
-    die "Gagal membuat $lock_dir. Periksa apakah proses setup lain masih berjalan."
+    die "Could not create $lock_dir. Check whether another installation is running."
 trap 'rm -rf -- "$lock_dir"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -144,7 +144,7 @@ for index in "${!sources[@]}"; do
 
     backup_path=
     if [[ -e "$target_path" || -L "$target_path" ]]; then
-        "$allow_backups" || die "Tujuan sudah ada: $target_path"
+        "$allow_backups" || die "Target already exists: $target_path"
         if [[ -z "$backup_dir" ]]; then
             backup_dir=$(mktemp -d "$HOME/.dotfiles-backup.XXXXXXXX")
             printf 'Backup    %s\n' "$backup_dir"
@@ -158,15 +158,15 @@ for index in "${!sources[@]}"; do
         if [[ -n "$backup_path" && ! -e "$target_path" && ! -L "$target_path" ]]; then
             mv -- "$backup_path" "$target_path"
         fi
-        die "Gagal menautkan $target_path."
+        die "Could not create a symlink at $target_path."
     fi
 done
 
 if ! "$config_only"; then
-    printf 'Pasang   Plugin LazyVim\n'
+    printf 'Install   LazyVim plugins\n'
     cp -- "$repo_dir/home/.config/nvim/lazy-lock.json" "$work_dir/lazy-lock.json"
     DOTFILES_LAZY_LOCKFILE=$work_dir/lazy-lock.json \
         nvim --headless -S "$repo_dir/scripts/bootstrap-lazyvim.lua" +qa ||
-        die "Bootstrap LazyVim gagal. Periksa output Neovim lalu jalankan ulang setup."
-    printf 'Selesai. Buka Zsh dengan exec zsh.\n'
+        die "LazyVim bootstrap failed. Check the Neovim output and rerun the installer."
+    printf 'Done. Run exec zsh to switch to Zsh.\n'
 fi

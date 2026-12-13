@@ -1,44 +1,44 @@
 # Dotfiles
 
-Konfigurasi untuk Zsh, Neovim dengan LazyVim, dan tool Kubernetes. Instalasi penuh mendukung Ubuntu/Debian (termasuk WSL), Fedora, dan macOS pada x86_64 dan ARM64.
+Configuration for Zsh, Neovim with LazyVim, and Kubernetes tools. Full installation supports Ubuntu and Debian (including WSL), Fedora, and macOS on x86_64 and ARM64.
 
-| Komponen | Yang disiapkan |
+| Component | What's included |
 | --- | --- |
-| Zsh | Oh My Zsh, plugin Git, tema `ai-jp`, alias Kubernetes, dan completion untuk kubectl dan Helm |
-| Neovim | LazyVim, plugin dari lockfile, tema `dark-2026`, Tree-sitter, konfigurasi LSP, dan floating terminal |
-| Kubernetes | kubectl, Helm 3, K9s, kubectx, kubens, prompt konteks aktif, dan alias K9s |
-| Bash | Konfigurasi shell dan prompt konteks Kubernetes |
-| Windows Terminal | Profil Ubuntu dengan Dark+ dan 3270 Nerd Font |
+| Zsh | Oh My Zsh, Git plugin, `ai-jp` theme, Kubernetes aliases, and shell completion for kubectl and Helm |
+| Neovim | LazyVim, plugins from the lockfile, `dark-2026` theme, Tree-sitter, LSP configuration, and a floating terminal |
+| Kubernetes | kubectl, Helm 3, K9s, kubectx, kubens, the active context in the shell prompt, and K9s aliases |
+| Bash | Shell configuration and Kubernetes context in the prompt |
+| Windows Terminal | Ubuntu profile with the Dark+ color scheme and 3270 Nerd Font |
 
-## Setup perangkat baru
+## Set up a new machine
 
-Siapkan Git, Bash, dan koneksi internet untuk mengunduh paket. Di Linux, pemasangan paket sistem dapat meminta akses `sudo`. Di macOS, gunakan Xcode Command Line Tools. Skrip menyiapkan Homebrew jika diperlukan untuk memasang dependensi.
+You need Git, Bash, and an internet connection to download packages. On Linux, installing system packages may require `sudo`. On macOS, use the Xcode Command Line Tools. The script installs Homebrew if it needs it to install dependencies.
 
-Klon repositori ini dari remote Git. Ganti `URL_REPO` dengan URL repositori dotfiles Anda.
+Clone this repository from your Git remote. Replace `REPO_URL` with the URL of your dotfiles repository.
 
 ```sh
-git clone URL_REPO ~/dotfiles
+git clone REPO_URL ~/dotfiles
 cd ~/dotfiles
 ./install.sh --backup
 ```
 
-Skrip memasang tool yang diperlukan, menautkan konfigurasi ke checkout ini, dan menyiapkan plugin LazyVim secara headless. Jalankan `exec zsh` jika terminal saat ini masih memakai shell lain. Runtime tambahan untuk bahasa yang diaktifkan di LazyVim dapat dipasang sesuai bahasa yang Anda gunakan.
+The script installs the required tools, symlinks your configuration to this checkout, and sets up LazyVim plugins in headless mode. Run `exec zsh` if your terminal is currently using another shell. Install any additional runtimes needed for the languages you use in LazyVim.
 
-| Opsi | Perilaku |
+| Option | Behavior |
 | --- | --- |
-| `--backup` | Pindahkan konfigurasi yang bentrok ke direktori `~/.dotfiles-backup.*` yang dicetak skrip |
-| `--dry-run` | Tampilkan rencana tanpa membuat symlink, mengunduh, atau memasang paket |
-| `--config-only` | Pasang symlink saja pada perangkat yang sudah memiliki tool |
+| `--backup` | Move conflicting configuration files to the `~/.dotfiles-backup.*` directory printed by the script |
+| `--dry-run` | Preview the changes without creating symlinks, downloading files, or installing packages |
+| `--config-only` | Create only the symlinks on a machine that already has the required tools |
 
-Simpan checkout di lokasi yang sama agar symlink tetap berfungsi. Untuk mengembalikan konfigurasi lama, hapus masing-masing symlink lalu kembalikan file yang sesuai dari direktori backup.
+Keep the checkout in the same location so the symlinks continue to work. To restore your previous configuration, remove each symlink and restore the corresponding file from the backup directory.
 
-## Pengaturan perangkat
+## Machine-specific settings
 
-- Simpan kubeconfig dari penyedia cluster di `~/.kube/config` atau tunjuk file lain dengan `KUBECONFIG`. Skrip menggunakan kubectl yang sudah ada di `PATH`. Pada instalasi baru, atur `KUBECTL_VERSION` jika cluster membutuhkan versi lain, misalnya `KUBECTL_VERSION=v1.36.8 ./install.sh --backup`. Gunakan kubectl dalam selisih satu versi minor dari server. [Kebijakan versi Kubernetes](https://kubernetes.io/releases/version-skew-policy/#kubectl)
-- Skrip mengikuti `XDG_CONFIG_HOME`, `K9S_CONFIG_DIR`, `ZDOTDIR`, `ZSH`, `ZSH_CUSTOM`, dan `NVIM_APPNAME` jika variabel tersebut ada di environment. Gunakan nilai yang sama saat menjalankan tool. [Lokasi konfigurasi K9s](https://github.com/derailed/k9s#k9s-configuration)
-- Simpan pengaturan Zsh khusus perangkat di `~/.zshrc.local` dan alias Bash di `~/.bash_aliases`. Alias `kv` memerlukan plugin `kubectl-vsphere` yang disediakan oleh lingkungan vSphere Anda.
-- Buka Windows Terminal **Settings → Open JSON file** dan cadangkan pengaturan yang ada. Gunakan [settings.json](windows-terminal/settings.json) sebagai acuan untuk keybinding dan tampilan profil. Untuk distro WSL lain, terapkan font, skema warna, dan pengaturan bell ke profil distro itu. Pasang 3270 Nerd Font di Windows untuk menampilkan ikon terminal.
+- Save the kubeconfig from your cluster provider to `~/.kube/config` or point `KUBECONFIG` to another file. The script uses the kubectl already on your `PATH`. On a fresh installation, set `KUBECTL_VERSION` if your cluster requires a different version, for example `KUBECTL_VERSION=v1.36.8 ./install.sh --backup`. Use a kubectl version within one minor version of the server. [Kubernetes version skew policy](https://kubernetes.io/releases/version-skew-policy/#kubectl)
+- The script respects `XDG_CONFIG_HOME`, `K9S_CONFIG_DIR`, `ZDOTDIR`, `ZSH`, `ZSH_CUSTOM`, and `NVIM_APPNAME` when these environment variables are set. Use the same values when running the tools. [K9s configuration locations](https://github.com/derailed/k9s#k9s-configuration)
+- Save machine-specific Zsh settings in `~/.zshrc.local` and Bash aliases in `~/.bash_aliases`. The `kv` alias requires the `kubectl-vsphere` plugin provided by your vSphere environment.
+- In Windows Terminal, open **Settings → Open JSON file** and back up your existing settings. Use the example settings as a reference for key bindings and profile appearance. For another WSL distribution, apply the font, color scheme, and bell settings to that distribution's profile. Install 3270 Nerd Font in Windows to display terminal icons. [settings.json](windows-terminal/settings.json)
 
-## Sinkronisasi
+## Sync across machines
 
-Commit perubahan konfigurasi, lalu push ke remote Git Anda. Pada perangkat lain, jalankan `git pull --ff-only` dari checkout. Jalankan kembali `./install.sh --backup` jika ada konfigurasi baru atau lockfile LazyVim berubah.
+Commit your configuration changes and push them to your Git remote. On another machine, run `git pull --ff-only` from the checkout. Rerun `./install.sh --backup` if configuration files were added or the LazyVim lockfile changed.

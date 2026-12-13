@@ -10,12 +10,12 @@ end
 
 for name, plugin in pairs(require("lazy.core.config").plugins) do
   if not plugin._.installed then
-    vim.api.nvim_err_writeln("Plugin belum terpasang: " .. name)
+    vim.api.nvim_err_writeln("Plugin is not installed: " .. name)
     vim.cmd("cquit")
   end
   for _, task in ipairs(plugin._.tasks or {}) do
     if task:has_errors() then
-      vim.api.nvim_err_writeln("Bootstrap plugin gagal: " .. name)
+      vim.api.nvim_err_writeln("Plugin bootstrap failed: " .. name)
       vim.cmd("cquit")
     end
   end
